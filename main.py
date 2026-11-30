@@ -24,8 +24,23 @@ def validate(text: str) -> None:
         raise ValueError("entry must be a single line")
 
 
+def line_profile(text: str) -> dict:
+    body = text[:-1] if text.endswith("\n") else text
+    lowered = body.lower()
+    return {
+        "characters": len(body),
+        "words": len(lowered.split()),
+        "searches_named": lowered.count("is this normal"),
+        "topics_listed": sum(topic in lowered for topic in ("body", "car", "taxes")),
+        "closes_forever": lowered.rstrip(".").endswith("forever"),
+    }
+
+
 def main() -> None:
     validate(TEXT)
+    profile = line_profile(TEXT)
+    if profile["topics_listed"] != 3 or not profile["closes_forever"]:
+        raise ValueError("line lost its three topics or its forever closer")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
